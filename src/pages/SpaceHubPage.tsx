@@ -13,7 +13,7 @@ interface HubSummary {
 }
 
 export default function SpaceHubPage() {
-  const { user, isAdmin } = useAuth();
+  const { isAdmin } = useAuth();
   const [summary, setSummary] = useState<HubSummary | null>(null);
 
   useEffect(() => {
@@ -79,27 +79,18 @@ export default function SpaceHubPage() {
   ];
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <span className="accent-pill mb-2">All-in-One Workspace</span>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
-            Welcome back, {user?.name}
-          </h1>
-          <p className="text-sm muted-text mt-1">
-            Choose a section below to pick up right where you left off.
-          </p>
-        </div>
-        {isAdmin && (
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+      {isAdmin && (
+        <div className="flex justify-end">
           <Link
             to="/english/admin"
-            className="ghost-btn px-4 py-2.5 text-xs inline-flex items-center gap-2 self-start sm:self-auto"
+            className="ghost-btn px-4 py-2.5 text-xs inline-flex items-center gap-2"
           >
             <Shield className="w-4 h-4 text-amber-500" />
             <span>Open English Admin Console</span>
           </Link>
-        )}
-      </div>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {cards.map((card) => {
