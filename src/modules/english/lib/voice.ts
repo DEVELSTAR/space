@@ -1,5 +1,5 @@
 /**
- * Voice & Audio utilities for FluentEdge AI Tutor (Ask Akib Sir).
+ * Voice & Audio utilities for FluentEdge AI Tutor (Ask Sir).
  * 1. Speech Synthesis (TTS) with sentence chunking & Hindi/Indian English voice prioritization.
  * 2. MediaRecorder for microphone audio recording.
  * 3. Web Speech API for real-time live voice transcription.

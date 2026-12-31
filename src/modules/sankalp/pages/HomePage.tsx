@@ -110,6 +110,12 @@ export default function HomePage() {
   }
 
   const isToday = selectedDate === todayStr;
+  const isYesterday = selectedDate === shiftDateStr(todayStr, -1);
+  const switcherLabel = isToday
+    ? 'Today'
+    : isYesterday
+      ? 'Yesterday'
+      : formatReadableDate(selectedDate).split(', ')[1] || selectedDate;
   const isAtStartDate = selectedDate <= TRACKER_START_DATE;
 
   const pct = data?.summary.dayPercent ?? 0;
@@ -163,18 +169,15 @@ export default function HomePage() {
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
-              <button
-                type="button"
-                onClick={() => setSelectedDate(todayStr)}
-                disabled={isToday}
-                className="px-2.5 h-7 rounded-lg text-xs font-semibold transition-colors disabled:opacity-50"
+              <span
+                className="px-2.5 h-7 rounded-lg text-xs font-semibold inline-flex items-center"
                 style={{
-                  backgroundColor: isToday ? 'var(--bg-surface)' : 'transparent',
+                  backgroundColor: 'var(--bg-surface)',
                   color: 'var(--text-main)',
                 }}
               >
-                Today
-              </button>
+                {switcherLabel}
+              </span>
               <button
                 type="button"
                 onClick={() => setSelectedDate(shiftDateStr(selectedDate, 1))}
@@ -185,6 +188,21 @@ export default function HomePage() {
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
+
+            {!isToday && (
+              <button
+                type="button"
+                onClick={() => setSelectedDate(todayStr)}
+                className="h-9 px-3 rounded-xl border text-xs font-semibold transition-colors cursor-pointer"
+                style={{
+                  backgroundColor: 'var(--accent-soft)',
+                  borderColor: 'var(--border-soft)',
+                  color: 'var(--accent)',
+                }}
+              >
+                Back to Today
+              </button>
+            )}
           </div>
         </div>
 

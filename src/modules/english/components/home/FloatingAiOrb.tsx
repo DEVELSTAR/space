@@ -64,7 +64,7 @@ export default function FloatingAiOrb() {
 
           <div className="text-left leading-tight">
             <span className="block font-display text-xs font-bold tracking-tight">
-              {isOpen ? 'Minimize' : 'Ask Akib Sir'}
+              {isOpen ? 'Minimize' : 'Ask Sir'}
             </span>
             <span className="block font-mono text-[10px] muted-text">
               {isOpen ? 'ESC / ⌘J' : 'AI Tutor • ⌘J'}

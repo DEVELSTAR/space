@@ -759,7 +759,7 @@ router.get('/teacher-coach', requireAuth, async (req, res) => {
     } else if (rank === 1) {
       tone = 'praise';
       message = `Kamaal kar diya, ${firstName}! Aap #1 par class ko lead kar rahe ho — ${myTotalReads} reads aur is hafte ${wordsLast7Days.toLocaleString()} words likh chuke ho. Aise hi AI Tutor mein practice karte raho aur classmates ki help karo!`;
-      tip = 'Neeche Akib Sir ke saath ek 5-turn English roleplay try karo.';
+      tip = 'Neeche Sir ke saath ek 5-turn English roleplay try karo.';
       cta = { label: 'View Leaderboard', link: '/english/leaderboard' };
     } else {
       tone = 'praise';

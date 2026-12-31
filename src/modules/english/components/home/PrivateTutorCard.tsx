@@ -399,7 +399,7 @@ export default function PrivateTutorCard({ onClose }: PrivateTutorCardProps = {}
           </div>
           <div className="max-w-md mx-auto space-y-2">
             <h3 className="font-display text-base sm:text-lg font-bold">
-              Meet Akib Sir, Your 1-on-1 English Coach
+              Meet Sir, Your 1-on-1 English Coach
             </h3>
             <p className="text-xs sm:text-sm muted-text leading-relaxed">
               Sign in to practice speaking anytime, get immediate grammatical corrections, translate Hindi thoughts into fluent English, and build natural confidence.
@@ -457,7 +457,7 @@ export default function PrivateTutorCard({ onClose }: PrivateTutorCardProps = {}
             ) : sessions.length === 0 ? (
               <div className="py-16 text-center space-y-2">
                 <p className="text-xs font-bold">No saved conversations yet</p>
-                <p className="text-[11px] muted-text">Start chatting with Akib Sir and your sessions will appear here.</p>
+                <p className="text-[11px] muted-text">Start chatting with Sir and your sessions will appear here.</p>
               </div>
             ) : (
               sessions.map((session) => (
@@ -504,7 +504,7 @@ export default function PrivateTutorCard({ onClose }: PrivateTutorCardProps = {}
             {isHistoryLoading ? (
               <div className="py-20 text-center muted-text flex items-center justify-center gap-2">
                 <Loader2 className="w-5 h-5 animate-spin" style={{ color: 'var(--accent)' }} />
-                <span className="text-xs font-semibold">Connecting to Akib Sir...</span>
+                <span className="text-xs font-semibold">Connecting to Sir...</span>
               </div>
             ) : messages.length === 0 ? (
               <div className="py-4 px-1 space-y-4">
@@ -561,7 +561,7 @@ export default function PrivateTutorCard({ onClose }: PrivateTutorCardProps = {}
                           ? { borderColor: 'var(--border-soft)' }
                           : { backgroundColor: 'var(--accent)', color: 'var(--accent-fg)', borderColor: 'var(--accent)' }
                       }
-                      title={isUser ? currentUser.name : 'Akib Sir'}
+                      title={isUser ? currentUser.name : 'Sir'}
                     >
                       {isUser ? (
                         currentUser.profile_icon &&
@@ -612,7 +612,7 @@ export default function PrivateTutorCard({ onClose }: PrivateTutorCardProps = {}
                       {!isUser && (
                         <div className="pt-2 mt-2 border-t flex items-center justify-between text-[10px] muted-text" style={{ borderColor: 'var(--border-soft)' }}>
                           <div className="flex items-center gap-1.5">
-                            <span className="font-semibold">Akib Sir</span>
+                            <span className="font-semibold">Sir</span>
                             {msg.dbUsed && (
                               <span
                                 className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded font-semibold"
@@ -666,7 +666,7 @@ export default function PrivateTutorCard({ onClose }: PrivateTutorCardProps = {}
                 style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent)', borderColor: 'var(--border-soft)' }}
               >
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                <span>Akib Sir is typing...</span>
+                <span>Sir is typing...</span>
               </div>
             )}
           </div>
@@ -710,7 +710,7 @@ export default function PrivateTutorCard({ onClose }: PrivateTutorCardProps = {}
                 type="text"
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
-                placeholder="Ask Akib Sir in English or Hinglish..."
+                placeholder="Ask Sir in English or Hinglish..."
                 disabled={isLoading}
                 className="soft-input flex-1 px-3.5 py-2 text-xs font-medium"
               />

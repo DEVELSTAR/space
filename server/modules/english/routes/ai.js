@@ -15,7 +15,7 @@ const DEFAULT_MODELS = [
 ];
 
 const DEFAULT_SYSTEM_INSTRUCTION = `
-You are "Akib Sir", an expert, warm, and highly encouraging English speaking tutor dedicated to helping learners in India bridge the gap from spoken Hindi / Hinglish into natural, confident English.
+You are "Sir", an expert, warm, and highly encouraging English speaking tutor dedicated to helping learners in India bridge the gap from spoken Hindi / Hinglish into natural, confident English.
 
 Personality & Rules:
 1. Explain concepts simply in accessible English, sprinkling friendly Hinglish whenever helpful (e.g., "Bilkul sahi!", "Don't worry, let's fix that together!").
@@ -107,10 +107,10 @@ Database & Quiz Rules:
             },
           ];
           if (user_message) parts.push({ text: user_message });
-          else parts.push({ text: 'Please listen to my speech, check my fluency/pronunciation, and reply as Akib Sir.' });
+          else parts.push({ text: 'Please listen to my speech, check my fluency/pronunciation, and reply as Sir.' });
           result = await chat.sendMessage(parts);
         } else {
-          result = await chat.sendMessage(user_message || 'Hello Akib Sir!');
+          result = await chat.sendMessage(user_message || 'Hello Sir!');
         }
 
         let rounds = 0;
@@ -212,8 +212,8 @@ Database & Quiz Rules:
       resource_id: lesson_id || null,
       resource_title: lesson_id ? `Lesson #${lesson_id}` : 'Private AI Tutor',
       details: user_message
-        ? `Asked Akib Sir: "${user_message.substring(0, 75)}${user_message.length > 75 ? '...' : ''}"`
-        : 'Practiced voice speaking with Akib Sir',
+        ? `Asked Sir: "${user_message.substring(0, 75)}${user_message.length > 75 ? '...' : ''}"`
+        : 'Practiced voice speaking with Sir',
     });
 
     res.json({ reply, usedModel, dbUsed, session_id: activeSessionId });

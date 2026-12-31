@@ -108,7 +108,7 @@ export default function AiTutor({ lesson }: AiTutorProps) {
   };
 
   const handleClearHistory = async () => {
-    if (!confirm('Clear all conversation history with Akib Sir for this lesson?')) return;
+    if (!confirm('Clear all conversation history with Sir for this lesson?')) return;
     try {
       await api.clearChatHistory(lesson.id);
       setMessages([]);
@@ -200,7 +200,7 @@ export default function AiTutor({ lesson }: AiTutorProps) {
             👨‍🏫
           </div>
           <div>
-            <h4 className="text-xs font-bold text-slate-900 leading-tight">Ask Akib Sir</h4>
+            <h4 className="text-xs font-bold text-slate-900 leading-tight">Ask Sir</h4>
             <p className="text-[10px] font-medium text-slate-500">Bilingual English & Hinglish AI Coach</p>
           </div>
         </div>
@@ -257,7 +257,7 @@ export default function AiTutor({ lesson }: AiTutorProps) {
                   className={`w-7 h-7 rounded-full overflow-hidden flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 shadow-2xs border border-slate-200/50 ${
                     isUser ? userIconMeta.color : 'bg-brand-600 text-white'
                   }`}
-                  title={isUser ? currentUser?.name || 'You' : 'Akib Sir (AI Tutor)'}
+                  title={isUser ? currentUser?.name || 'You' : 'Sir (AI Tutor)'}
                 >
                   {isUser ? (
                     currentUser?.profile_icon &&
@@ -306,7 +306,7 @@ export default function AiTutor({ lesson }: AiTutorProps) {
 
                   {!isUser && (
                     <div className="pt-2 mt-2 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-400">
-                      <span>Akib Sir</span>
+                      <span>Sir</span>
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
@@ -346,7 +346,7 @@ export default function AiTutor({ lesson }: AiTutorProps) {
         {isLoading && (
           <div className="flex items-center gap-2 text-xs text-brand-600 font-medium p-2 bg-brand-50 rounded-xl w-fit">
             <Loader2 className="w-3.5 h-3.5 animate-spin" />
-            <span>Akib Sir is thinking...</span>
+            <span>Sir is thinking...</span>
           </div>
         )}
       </div>
@@ -369,7 +369,7 @@ export default function AiTutor({ lesson }: AiTutorProps) {
                 ? 'bg-rose-600 text-white border-rose-600 animate-pulse'
                 : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'
             }`}
-            title={isRecording ? 'Click to stop recording and send' : 'Speak to Akib Sir'}
+            title={isRecording ? 'Click to stop recording and send' : 'Speak to Sir'}
           >
             {isRecording ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4 text-brand-600" />}
           </button>
@@ -378,7 +378,7 @@ export default function AiTutor({ lesson }: AiTutorProps) {
             type="text"
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
-            placeholder="Ask Akib Sir in English or Hinglish..."
+            placeholder="Ask Sir in English or Hinglish..."
             className="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:border-brand-600 focus:ring-1 focus:ring-brand-600 transition"
           />
 

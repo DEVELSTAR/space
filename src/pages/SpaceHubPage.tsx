@@ -44,7 +44,7 @@ export default function SpaceHubPage() {
       id: 'english',
       title: 'English Studio',
       subtitle: 'FluentEdge Lessons & AI Tutor',
-      description: 'Daily classes, spaced repetition reads, classroom discussion, notes & Akib Sir AI.',
+      description: 'Daily classes, spaced repetition reads, classroom discussion, notes & AI Sir.',
       to: '/english',
       icon: BookOpen,
       accent: 'from-emerald-600 to-teal-500',

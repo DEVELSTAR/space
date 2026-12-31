@@ -4,7 +4,6 @@ import { BookOpen, Home, FileText, BarChart3, Trophy } from 'lucide-react';
 import { useAuth } from '../../../context/AuthContext';
 import { api } from '../services/api';
 import type { Category } from '../types/database';
-import NotificationBell from './notifications/NotificationBell';
 
 export default function EnglishLayout({ children }: { children: React.ReactNode }) {
   const { isStudent } = useAuth();
@@ -209,51 +208,8 @@ export default function EnglishLayout({ children }: { children: React.ReactNode 
         )}
       </aside>
 
-      {/* Mobile Compact Header */}
-      <header
-        className="md:hidden sticky top-14 z-30 border-b px-4 h-12 flex items-center justify-between backdrop-blur-md"
-        style={{
-          backgroundColor: 'color-mix(in srgb, var(--bg-surface) 90%, transparent)',
-          borderColor: 'var(--border-soft)',
-        }}
-      >
-        <Link to="/english" className="flex items-center gap-2">
-          <div
-            className="w-7 h-7 rounded-xl flex items-center justify-center"
-            style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
-          >
-            <BookOpen className="w-3.5 h-3.5" />
-          </div>
-          <span className="font-display font-bold text-sm tracking-tight">English Studio</span>
-        </Link>
-
-        {isStudent && (
-          <div className="flex items-center gap-2">
-            <Link
-              to="/english/leaderboard"
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-semibold border"
-              style={{
-                backgroundColor: 'var(--accent-soft)',
-                borderColor: 'var(--border-soft)',
-                color: 'var(--accent)',
-              }}
-            >
-              <Trophy className="w-3 h-3" />
-              <span className="font-mono">{userRank ? `#${userRank}` : 'Rank'}</span>
-            </Link>
-            <NotificationBell />
-          </div>
-        )}
-      </header>
-
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col pb-24 md:pb-8">
-        {isStudent && (
-          <div className="hidden md:flex items-center justify-end gap-2.5 px-6 lg:px-10 pt-4">
-            <NotificationBell />
-          </div>
-        )}
-
         <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-5">
           {children}
         </main>
