@@ -1,0 +1,856 @@
+import { useEffect, useState } from 'react';
+import {
+  Plus,
+  Trash2,
+  Ban,
+  CheckCircle2,
+  ChevronDown,
+  ChevronRight,
+  Minus,
+  Pencil,
+} from 'lucide-react';
+import { api, COLOR_MAP } from '../lib/api';
+import type { Exercise, Lesson, LessonPriority, Subject } from '../types';
+
+const COLOR_OPTIONS = ['indigo', 'emerald', 'amber', 'rose', 'sky', 'purple'] as const;
+
+export default function SubjectsPage() {
+  const [subjects, setSubjects] = useState<Subject[]>([]);
+  const [selectedSubjectId, setSelectedSubjectId] = useState<number | null>(null);
+  const [expandedLessonIds, setExpandedLessonIds] = useState<Record<number, boolean>>({});
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  // Add Subject form
+  const [showAddSubject, setShowAddSubject] = useState(false);
+  const [newSubjectName, setNewSubjectName] = useState('');
+  const [newSubjectColor, setNewSubjectColor] = useState<string>('indigo');
+
+  // Edit Subject form
+  const [editingSubjectId, setEditingSubjectId] = useState<number | null>(null);
+  const [editSubjectName, setEditSubjectName] = useState('');
+  const [editSubjectColor, setEditSubjectColor] = useState<string>('indigo');
+
+  // Add Lesson form
+  const [newLessonTitle, setNewLessonTitle] = useState('');
+  const [newLessonNum, setNewLessonNum] = useState(1);
+  const [newLessonTotal, setNewLessonTotal] = useState(15);
+  const [newLessonPriority, setNewLessonPriority] = useState<LessonPriority>('medium');
+
+  // Edit Lesson form
+  const [editingLessonId, setEditingLessonId] = useState<number | null>(null);
+  const [editLessonNum, setEditLessonNum] = useState(1);
+  const [editLessonTitle, setEditLessonTitle] = useState('');
+  const [editLessonPriority, setEditLessonPriority] = useState<LessonPriority>('medium');
+  const [editLessonTotal, setEditLessonTotal] = useState(0);
+  const [editLessonDone, setEditLessonDone] = useState(0);
+
+  // Add Question Type form (e.g. MCQ, VSA, SA, LA, HOTS)
+  const [exFormLessonId, setExFormLessonId] = useState<number | null>(null);
+  const [exName, setExName] = useState('');
+  const [exTotal, setExTotal] = useState(10);
+  const [exDone, setExDone] = useState(0);
+
+  // Edit Question Type form
+  const [editingExId, setEditingExId] = useState<number | null>(null);
+  const [editExName, setEditExName] = useState('');
+  const [editExTotal, setEditExTotal] = useState(0);
+  const [editExDone, setEditExDone] = useState(0);
+
+  async function load(preferredSubjectId?: number) {
+    try {
+      setError('');
+      const list = await api.getSubjects();
+      setSubjects(list);
+      if (preferredSubjectId && list.some((s) => s.id === preferredSubjectId)) {
+        setSelectedSubjectId(preferredSubjectId);
+      } else if (list.length > 0 && (!selectedSubjectId || !list.some((s) => s.id === selectedSubjectId))) {
+        setSelectedSubjectId(list[0].id);
+      } else if (list.length === 0) {
+        setSelectedSubjectId(null);
+      }
+    } catch (e: any) {
+      setError(e.message || 'Failed to load subjects');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  const currentSubject = subjects.find((s) => s.id === selectedSubjectId) || null;
+
+  async function handleAddSubject(e: React.FormEvent) {
+    e.preventDefault();
+    if (!newSubjectName.trim()) return;
+    const created = await api.createSubject({
+      name: newSubjectName.trim(),
+      color: newSubjectColor,
+    });
+    setNewSubjectName('');
+    setNewSubjectColor('indigo');
+    setShowAddSubject(false);
+    await load(created.id);
+  }
+
+  function startEditSubject(sub: Subject) {
+    setEditingSubjectId(sub.id);
+    setEditSubjectName(sub.name);
+    setEditSubjectColor(sub.color);
+  }
+
+  async function handleSaveSubject(e: React.FormEvent, subjectId: number) {
+    e.preventDefault();
+    if (!editSubjectName.trim()) return;
+    await api.updateSubject(subjectId, {
+      name: editSubjectName.trim(),
+      color: editSubjectColor,
+    });
+    setEditingSubjectId(null);
+    await load(subjectId);
+  }
+
+  async function handleToggleSubjectStatus(sub: Subject) {
+    const next = sub.status === 'active' ? 'skipped' : 'active';
+    await api.updateSubject(sub.id, { status: next });
+    await load();
+  }
+
+  async function handleDeleteSubject(id: number) {
+    if (!confirm('Delete this subject and all its chapters and questions?')) return;
+    await api.deleteSubject(id);
+    if (editingSubjectId === id) setEditingSubjectId(null);
+    await load();
+  }
+
+  async function handleAddLesson(e: React.FormEvent) {
+    e.preventDefault();
+    if (!currentSubject || !newLessonTitle.trim()) return;
+    await api.createLesson({
+      subject_id: currentSubject.id,
+      title: newLessonTitle,
+      chapter_number: newLessonNum,
+      priority: newLessonPriority,
+      total_questions: newLessonTotal,
+      done_questions: 0,
+    });
+    setNewLessonTitle('');
+    setNewLessonNum((n) => n + 1);
+    await load();
+  }
+
+  function startEditLesson(lesson: Lesson) {
+    setEditingLessonId(lesson.id);
+    setEditLessonNum(lesson.chapter_number);
+    setEditLessonTitle(lesson.title);
+    setEditLessonPriority(lesson.priority);
+    setEditLessonTotal(lesson.total_questions);
+    setEditLessonDone(lesson.done_questions);
+  }
+
+  async function handleSaveLesson(e: React.FormEvent, lesson: Lesson) {
+    e.preventDefault();
+    if (!editLessonTitle.trim()) return;
+    const payload: Record<string, unknown> = {
+      chapter_number: editLessonNum,
+      title: editLessonTitle.trim(),
+      priority: editLessonPriority,
+    };
+    if (!lesson.has_exercises) {
+      payload.total_questions = editLessonTotal;
+      payload.done_questions = editLessonDone;
+    }
+    await api.updateLesson(lesson.id, payload);
+    setEditingLessonId(null);
+    await load();
+  }
+
+  async function handleToggleLessonStatus(lessonId: number, currentStatus: string) {
+    const next = currentStatus === 'active' ? 'skipped' : 'active';
+    await api.updateLesson(lessonId, { status: next });
+    await load();
+  }
+
+  async function handleIncrementLesson(lessonId: number, delta: number) {
+    await api.incrementLesson(lessonId, delta);
+    await load();
+  }
+
+  async function handleDeleteLesson(lessonId: number) {
+    if (!confirm('Delete this lesson and its questions?')) return;
+    await api.deleteLesson(lessonId);
+    if (editingLessonId === lessonId) setEditingLessonId(null);
+    await load();
+  }
+
+  async function handleAddExercise(e: React.FormEvent, lessonId: number) {
+    e.preventDefault();
+    if (!exName.trim()) return;
+    await api.createExercise({
+      lesson_id: lessonId,
+      name: exName.trim(),
+      total_questions: exTotal,
+      done_questions: exDone,
+    });
+    setExFormLessonId(null);
+    setExName('');
+    setExTotal(10);
+    setExDone(0);
+    await load();
+  }
+
+  function startEditExercise(ex: Exercise) {
+    setEditingExId(ex.id);
+    setEditExName(ex.name);
+    setEditExTotal(ex.total_questions);
+    setEditExDone(ex.done_questions);
+  }
+
+  async function handleSaveExercise(e: React.FormEvent, exId: number) {
+    e.preventDefault();
+    if (!editExName.trim()) return;
+    await api.updateExercise(exId, {
+      name: editExName.trim(),
+      total_questions: editExTotal,
+      done_questions: editExDone,
+    });
+    setEditingExId(null);
+    await load();
+  }
+
+  async function handleIncrementExercise(exId: number, delta: number) {
+    await api.incrementExercise(exId, delta);
+    await load();
+  }
+
+  async function handleDeleteExercise(exId: number) {
+    if (!confirm('Delete this question type?')) return;
+    await api.deleteExercise(exId);
+    if (editingExId === exId) setEditingExId(null);
+    await load();
+  }
+
+  if (loading) return <div className="text-slate-500 py-12 text-center">Loading subjects...</div>;
+  if (error) {
+    return (
+      <div className="bg-rose-50 border border-rose-200 text-rose-800 rounded-xl p-5">
+        <p className="font-semibold">Could not load Subjects</p>
+        <p className="text-sm mt-1">{error}</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 className="text-2xl font-bold text-slate-900">Subjects & Lessons</h2>
+          <p className="text-sm text-slate-500">
+            Track questions directly on each lesson, or add question types (like <strong>MCQ, VSA, SA, LA, HOTS</strong>) per lesson.
+          </p>
+        </div>
+        <button
+          onClick={() => setShowAddSubject((prev) => !prev)}
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm self-start sm:self-auto"
+        >
+          <Plus className="w-4 h-4" /> Add Subject
+        </button>
+      </div>
+
+      {/* Add Subject Form */}
+      {showAddSubject && (
+        <form
+          onSubmit={handleAddSubject}
+          className="bg-white border border-indigo-200 rounded-2xl p-4 shadow-sm flex flex-wrap items-center gap-2.5"
+        >
+          <input
+            type="text"
+            required
+            placeholder="Subject name (e.g. Physics, Math)"
+            value={newSubjectName}
+            onChange={(e) => setNewSubjectName(e.target.value)}
+            className="px-3 py-2 border border-slate-300 rounded-xl text-sm flex-1 min-w-[200px]"
+          />
+          <select
+            value={newSubjectColor}
+            onChange={(e) => setNewSubjectColor(e.target.value)}
+            className="px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white capitalize"
+          >
+            {COLOR_OPTIONS.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+          <button
+            type="submit"
+            className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold"
+          >
+            Save Subject
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowAddSubject(false)}
+            className="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-sm font-medium"
+          >
+            Cancel
+          </button>
+        </form>
+      )}
+
+      {/* Subject Tabs */}
+      <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+        {subjects.length === 0 ? (
+          <p className="text-sm text-slate-500 text-center py-2">
+            No subjects yet. Click <strong>+ Add Subject</strong> above to create your first subject.
+          </p>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            {subjects.map((sub) => {
+              const active = sub.id === selectedSubjectId;
+              const colors = COLOR_MAP[sub.color] || COLOR_MAP.indigo;
+              return (
+                <button
+                  key={sub.id}
+                  onClick={() => {
+                    setSelectedSubjectId(sub.id);
+                    setEditingSubjectId(null);
+                  }}
+                  className={`px-3.5 py-2 rounded-xl text-sm font-semibold border transition-all flex items-center gap-2 ${
+                    active
+                      ? `${colors.bg} text-white border-transparent shadow-sm`
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                  }`}
+                >
+                  <span>{sub.name}</span>
+                  <span
+                    className={`text-xs px-1.5 py-0.5 rounded ${
+                      active ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-600'
+                    }`}
+                  >
+                    {sub.status === 'skipped' ? 'Skipped' : `${sub.percent}%`}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Selected Subject Details */}
+      {currentSubject && (
+        <div className="space-y-4">
+          <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div className="flex items-center gap-2">
+                  <h3 className="text-xl font-bold text-slate-900">{currentSubject.name}</h3>
+                  {currentSubject.status === 'skipped' && (
+                    <span className="text-xs font-semibold px-2 py-0.5 rounded bg-slate-200 text-slate-700">
+                      Subject Skipped
+                    </span>
+                  )}
+                </div>
+                <p className="text-sm text-slate-500 mt-1">
+                  Active: <strong>{currentSubject.active_done}</strong> / {currentSubject.active_total} questions (
+                  {currentSubject.percent}%) · {currentSubject.active_lessons_count} active lessons ·{' '}
+                  {currentSubject.skipped_lessons_count} skipped
+                </p>
+              </div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <button
+                  onClick={() =>
+                    editingSubjectId === currentSubject.id
+                      ? setEditingSubjectId(null)
+                      : startEditSubject(currentSubject)
+                  }
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                >
+                  <Pencil className="w-3.5 h-3.5" /> Edit Subject
+                </button>
+                <button
+                  onClick={() => handleToggleSubjectStatus(currentSubject)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold border ${
+                    currentSubject.status === 'active'
+                      ? 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100'
+                      : 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+                  }`}
+                >
+                  {currentSubject.status === 'active' ? (
+                    <>
+                      <Ban className="w-3.5 h-3.5" /> Skip Entire Subject
+                    </>
+                  ) : (
+                    <>
+                      <CheckCircle2 className="w-3.5 h-3.5" /> Prepare Subject
+                    </>
+                  )}
+                </button>
+                <button
+                  onClick={() => handleDeleteSubject(currentSubject.id)}
+                  className="p-2 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50"
+                  title="Delete Subject"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            {editingSubjectId === currentSubject.id && (
+              <form
+                onSubmit={(e) => handleSaveSubject(e, currentSubject.id)}
+                className="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100"
+              >
+                <input
+                  type="text"
+                  required
+                  value={editSubjectName}
+                  onChange={(e) => setEditSubjectName(e.target.value)}
+                  className="px-3 py-1.5 border border-slate-300 rounded-lg text-sm flex-1 min-w-[180px]"
+                  placeholder="Subject name"
+                />
+                <select
+                  value={editSubjectColor}
+                  onChange={(e) => setEditSubjectColor(e.target.value)}
+                  className="px-3 py-1.5 border border-slate-300 rounded-lg text-sm bg-white capitalize"
+                >
+                  {COLOR_OPTIONS.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="submit"
+                  className="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold"
+                >
+                  Save
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEditingSubjectId(null)}
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-semibold"
+                >
+                  Cancel
+                </button>
+              </form>
+            )}
+          </div>
+
+          {/* Add Lesson Form */}
+          <form
+            onSubmit={handleAddLesson}
+            className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-wrap items-center gap-2"
+          >
+            <input
+              type="number"
+              min={1}
+              value={newLessonNum}
+              onChange={(e) => setNewLessonNum(Number(e.target.value))}
+              className="w-16 px-2.5 py-1.5 border border-slate-300 rounded-lg text-sm"
+              title="Chapter Number"
+            />
+            <input
+              type="text"
+              placeholder={`Lesson title in ${currentSubject.name}...`}
+              value={newLessonTitle}
+              onChange={(e) => setNewLessonTitle(e.target.value)}
+              className="px-3 py-1.5 border border-slate-300 rounded-lg text-sm flex-1 min-w-[200px]"
+            />
+            <label className="text-xs text-slate-600 flex items-center gap-1">
+              Questions:
+              <input
+                type="number"
+                min={0}
+                value={newLessonTotal}
+                onChange={(e) => setNewLessonTotal(Number(e.target.value))}
+                className="w-16 px-2 py-1.5 border border-slate-300 rounded-lg text-sm"
+              />
+            </label>
+            <select
+              value={newLessonPriority}
+              onChange={(e) => setNewLessonPriority(e.target.value as LessonPriority)}
+              className="px-2.5 py-1.5 border border-slate-300 rounded-lg text-sm bg-white"
+            >
+              <option value="high">High Priority</option>
+              <option value="medium">Medium Priority</option>
+              <option value="low">Low Priority</option>
+            </select>
+            <button
+              type="submit"
+              className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold"
+            >
+              <Plus className="w-4 h-4" /> Add Lesson
+            </button>
+          </form>
+
+          {/* Lessons List */}
+          <div className="space-y-3">
+            {currentSubject.lessons.map((lesson) => {
+              const isExpanded = expandedLessonIds[lesson.id] ?? lesson.has_exercises;
+              const isSkipped = lesson.status === 'skipped' || currentSubject.status === 'skipped';
+              const isEditingLesson = editingLessonId === lesson.id;
+
+              return (
+                <div
+                  key={lesson.id}
+                  className={`bg-white border rounded-2xl shadow-sm overflow-hidden ${
+                    isSkipped ? 'border-slate-200 opacity-70' : 'border-slate-200'
+                  }`}
+                >
+                  <div className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/70">
+                    <div className="flex items-center gap-2">
+                      {lesson.has_exercises && (
+                        <button
+                          onClick={() =>
+                            setExpandedLessonIds((prev) => ({ ...prev, [lesson.id]: !isExpanded }))
+                          }
+                          className="p-0.5 text-slate-500 hover:text-slate-800"
+                        >
+                          {isExpanded ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+                        </button>
+                      )}
+                      <div>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-bold text-slate-900">
+                            Ch {lesson.chapter_number}: {lesson.title}
+                          </span>
+                          {lesson.status === 'skipped' && (
+                            <span className="text-xs font-semibold px-2 py-0.5 rounded bg-slate-200 text-slate-700">
+                              Skipped (Not Preparing)
+                            </span>
+                          )}
+                        </div>
+                        <div className="mt-1 flex items-center gap-3 text-xs text-slate-500">
+                          <span>
+                            Done: <strong className="text-slate-800">{lesson.done_questions}</strong> /{' '}
+                            {lesson.total_questions} ({lesson.percent}%)
+                          </span>
+                          {lesson.has_exercises && (
+                            <span className="text-indigo-600 font-medium">
+                              {lesson.exercises.length}{' '}
+                              {lesson.exercises.length === 1 ? 'question type' : 'question types'}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 flex-wrap">
+                      {!lesson.has_exercises && (
+                        <div className="flex items-center gap-1 mr-1">
+                          <button
+                            onClick={() => handleIncrementLesson(lesson.id, -1)}
+                            className="p-1.5 rounded-lg border border-slate-200 hover:bg-white text-slate-600"
+                            title="Decrease done"
+                          >
+                            <Minus className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={() => handleIncrementLesson(lesson.id, 1)}
+                            className="p-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white"
+                            title="Mark 1 done"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      )}
+
+                      <button
+                        onClick={() => (isEditingLesson ? setEditingLessonId(null) : startEditLesson(lesson))}
+                        className="text-xs font-semibold px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 inline-flex items-center gap-1"
+                      >
+                        <Pencil className="w-3 h-3" /> Edit
+                      </button>
+
+                      <button
+                        onClick={() => {
+                          setExFormLessonId(exFormLessonId === lesson.id ? null : lesson.id);
+                          setExpandedLessonIds((prev) => ({ ...prev, [lesson.id]: true }));
+                        }}
+                        className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100"
+                      >
+                        + Questions
+                      </button>
+
+                      <button
+                        onClick={() => handleToggleLessonStatus(lesson.id, lesson.status)}
+                        className={`text-xs font-semibold px-2.5 py-1 rounded-lg border ${
+                          lesson.status === 'active'
+                            ? 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100'
+                            : 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+                        }`}
+                      >
+                        {lesson.status === 'active' ? 'Mark Skip' : 'Mark Prepare'}
+                      </button>
+
+                      <button
+                        onClick={() => handleDeleteLesson(lesson.id)}
+                        className="text-slate-400 hover:text-rose-600 p-1"
+                        title="Delete Lesson"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Inline Edit Lesson Form */}
+                  {isEditingLesson && (
+                    <form
+                      onSubmit={(e) => handleSaveLesson(e, lesson)}
+                      className="p-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center gap-2"
+                    >
+                      <label className="text-xs text-slate-600 flex items-center gap-1">
+                        Ch:
+                        <input
+                          type="number"
+                          min={1}
+                          value={editLessonNum}
+                          onChange={(e) => setEditLessonNum(Number(e.target.value))}
+                          className="w-14 px-2 py-1 border border-slate-300 rounded-lg text-xs bg-white"
+                        />
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={editLessonTitle}
+                        onChange={(e) => setEditLessonTitle(e.target.value)}
+                        className="px-2.5 py-1 border border-slate-300 rounded-lg text-xs bg-white flex-1 min-w-[180px]"
+                        placeholder="Lesson title"
+                      />
+                      <select
+                        value={editLessonPriority}
+                        onChange={(e) => setEditLessonPriority(e.target.value as LessonPriority)}
+                        className="px-2 py-1 border border-slate-300 rounded-lg text-xs bg-white"
+                      >
+                        <option value="high">High Priority</option>
+                        <option value="medium">Medium Priority</option>
+                        <option value="low">Low Priority</option>
+                      </select>
+                      {!lesson.has_exercises && (
+                        <>
+                          <label className="text-xs text-slate-600 flex items-center gap-1">
+                            Total:
+                            <input
+                              type="number"
+                              min={0}
+                              value={editLessonTotal}
+                              onChange={(e) => setEditLessonTotal(Number(e.target.value))}
+                              className="w-16 px-2 py-1 border border-slate-300 rounded-lg text-xs bg-white"
+                            />
+                          </label>
+                          <label className="text-xs text-slate-600 flex items-center gap-1">
+                            Done:
+                            <input
+                              type="number"
+                              min={0}
+                              value={editLessonDone}
+                              onChange={(e) => setEditLessonDone(Number(e.target.value))}
+                              className="w-16 px-2 py-1 border border-slate-300 rounded-lg text-xs bg-white"
+                            />
+                          </label>
+                        </>
+                      )}
+                      <button
+                        type="submit"
+                        className="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold"
+                      >
+                        Save
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditingLessonId(null)}
+                        className="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-600 text-xs font-semibold"
+                      >
+                        Cancel
+                      </button>
+                    </form>
+                  )}
+
+                  {/* Progress bar on lesson */}
+                  <div className="h-1.5 bg-slate-100">
+                    <div className="h-full bg-indigo-600 transition-all" style={{ width: `${lesson.percent}%` }} />
+                  </div>
+
+                  {/* Optional Question Types (e.g. MCQ, VSA, SA, LA, HOTS) */}
+                  {(isExpanded || exFormLessonId === lesson.id) &&
+                    (lesson.has_exercises || exFormLessonId === lesson.id) && (
+                      <div className="p-4 space-y-3 border-t border-slate-100">
+                        {exFormLessonId === lesson.id && (
+                          <form
+                            onSubmit={(e) => handleAddExercise(e, lesson.id)}
+                            className="flex flex-wrap items-center gap-2 bg-indigo-50/70 p-3 rounded-xl border border-indigo-100"
+                          >
+                            <input
+                              type="text"
+                              list="question-type-options"
+                              placeholder="Question type (e.g. MCQ, VSA, SA, LA)"
+                              value={exName}
+                              onChange={(e) => setExName(e.target.value)}
+                              className="px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs w-56 bg-white"
+                            />
+                            <datalist id="question-type-options">
+                              <option value="MCQ" />
+                              <option value="VSA" />
+                              <option value="SA" />
+                              <option value="LA" />
+                              <option value="HOTS" />
+                              <option value="Numerical" />
+                              <option value="Case Study" />
+                            </datalist>
+                            <label className="text-xs text-slate-600 flex items-center gap-1">
+                              Total:
+                              <input
+                                type="number"
+                                min={0}
+                                value={exTotal}
+                                onChange={(e) => setExTotal(Number(e.target.value))}
+                                className="w-16 px-2 py-1 border border-slate-300 rounded-lg text-xs bg-white"
+                              />
+                            </label>
+                            <label className="text-xs text-slate-600 flex items-center gap-1">
+                              Done:
+                              <input
+                                type="number"
+                                min={0}
+                                value={exDone}
+                                onChange={(e) => setExDone(Number(e.target.value))}
+                                className="w-16 px-2 py-1 border border-slate-300 rounded-lg text-xs bg-white"
+                              />
+                            </label>
+                            <button
+                              type="submit"
+                              className="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold"
+                            >
+                              Save
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setExFormLessonId(null)}
+                              className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 text-xs font-semibold"
+                            >
+                              Cancel
+                            </button>
+                          </form>
+                        )}
+
+                        {lesson.exercises.length > 0 && (
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                            {lesson.exercises.map((ex) => {
+                              const isEditingEx = editingExId === ex.id;
+                              return (
+                                <div key={ex.id} className="border border-slate-200 rounded-xl p-3 space-y-2.5">
+                                  {isEditingEx ? (
+                                    <form
+                                      onSubmit={(e) => handleSaveExercise(e, ex.id)}
+                                      className="flex flex-wrap items-center gap-2"
+                                    >
+                                      <input
+                                        type="text"
+                                        required
+                                        list="question-type-options"
+                                        value={editExName}
+                                        onChange={(e) => setEditExName(e.target.value)}
+                                        placeholder="Question type"
+                                        className="px-2 py-1 border border-slate-300 rounded-lg text-xs flex-1 min-w-[110px]"
+                                      />
+                                      <label className="text-[11px] text-slate-600 flex items-center gap-1">
+                                        Total:
+                                        <input
+                                          type="number"
+                                          min={0}
+                                          value={editExTotal}
+                                          onChange={(e) => setEditExTotal(Number(e.target.value))}
+                                          className="w-14 px-1.5 py-1 border border-slate-300 rounded-lg text-xs"
+                                        />
+                                      </label>
+                                      <label className="text-[11px] text-slate-600 flex items-center gap-1">
+                                        Done:
+                                        <input
+                                          type="number"
+                                          min={0}
+                                          value={editExDone}
+                                          onChange={(e) => setEditExDone(Number(e.target.value))}
+                                          className="w-14 px-1.5 py-1 border border-slate-300 rounded-lg text-xs"
+                                        />
+                                      </label>
+                                      <button
+                                        type="submit"
+                                        className="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-semibold"
+                                      >
+                                        Save
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => setEditingExId(null)}
+                                        className="px-2 py-1 rounded-lg border border-slate-200 text-slate-600 text-xs"
+                                      >
+                                        Cancel
+                                      </button>
+                                    </form>
+                                  ) : (
+                                    <div className="flex items-center justify-between gap-3">
+                                      <div className="min-w-0 flex-1">
+                                        <div className="flex items-center justify-between text-sm">
+                                          <span className="font-bold text-slate-800">{ex.name}</span>
+                                          <span className="text-xs font-semibold text-slate-500">
+                                            {ex.done_questions} / {ex.total_questions} ({ex.percent}%)
+                                          </span>
+                                        </div>
+                                        <div className="mt-1.5 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                          <div
+                                            className="h-full bg-indigo-600 rounded-full"
+                                            style={{ width: `${ex.percent}%` }}
+                                          />
+                                        </div>
+                                      </div>
+
+                                      <div className="flex items-center gap-1">
+                                        <button
+                                          onClick={() => handleIncrementExercise(ex.id, -1)}
+                                          className="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-600"
+                                          title="Decrease done"
+                                        >
+                                          <Minus className="w-3.5 h-3.5" />
+                                        </button>
+                                        <button
+                                          onClick={() => handleIncrementExercise(ex.id, 1)}
+                                          className="p-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white"
+                                          title="Mark 1 done"
+                                        >
+                                          <Plus className="w-3.5 h-3.5" />
+                                        </button>
+                                        <button
+                                          onClick={() => startEditExercise(ex)}
+                                          className="text-[11px] px-2 py-1 rounded border border-slate-200 hover:bg-slate-50 text-slate-600"
+                                        >
+                                          Edit
+                                        </button>
+                                        <button
+                                          onClick={() => handleDeleteExercise(ex.id)}
+                                          className="p-1 text-slate-400 hover:text-rose-600"
+                                          title="Delete"
+                                        >
+                                          <Trash2 className="w-3.5 h-3.5" />
+                                        </button>
+                                      </div>
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
