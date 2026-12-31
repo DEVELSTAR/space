@@ -52,16 +52,7 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h2 className="text-2xl font-bold text-slate-900">
-            Welcome, {summary.settings.student_name}!
-          </h2>
-          <p className="text-sm text-slate-500">
-            Self-Study Dashboard · Target: {summary.settings.target_completion_date}
-          </p>
-        </div>
-
+      <div className="flex justify-end">
         {editingTargetDate ? (
           <form onSubmit={handleSaveTargetDate} className="flex items-center gap-2 bg-white border border-slate-200 rounded-xl p-1.5 shadow-sm">
             <input

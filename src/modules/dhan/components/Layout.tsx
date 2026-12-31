@@ -164,32 +164,15 @@ export default function Layout({ children }: { children: ReactNode }) {
         )}
       </aside>
 
-      {/* Mobile Compact Header with Summary Chips */}
-      <header
-        className="md:hidden sticky top-14 z-30 border-b px-4 py-2 backdrop-blur-md space-y-2"
-        style={{
-          backgroundColor: 'color-mix(in srgb, var(--bg-surface) 90%, transparent)',
-          borderColor: 'var(--border-soft)',
-        }}
-      >
-        <div className="flex items-center justify-between gap-2">
-          <Link to="/dhan" className="flex items-center gap-2">
-            <div
-              className="w-7 h-7 rounded-xl flex items-center justify-center"
-              style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
-            >
-              <IndianRupee className="w-3.5 h-3.5" />
-            </div>
-            <span className="font-display font-bold text-sm tracking-tight">Dhan Tracker</span>
-          </Link>
-          {summary && (
-            <span className="text-xs font-mono font-bold" style={{ color: 'var(--accent)' }}>
-              Bal: {formatINR(summary.netBalance)}
-            </span>
-          )}
-        </div>
-
-        {summary && (
+      {/* Mobile Compact Summary Bar */}
+      {summary && (
+        <header
+          className="md:hidden sticky top-14 z-30 border-b px-4 py-2 backdrop-blur-md"
+          style={{
+            backgroundColor: 'color-mix(in srgb, var(--bg-surface) 90%, transparent)',
+            borderColor: 'var(--border-soft)',
+          }}
+        >
           <div className="flex items-center gap-1.5 overflow-x-auto text-[11px]">
             <span
               className="px-2 py-0.5 rounded-lg border shrink-0"
@@ -209,9 +192,15 @@ export default function Layout({ children }: { children: ReactNode }) {
             >
               Income: <strong className="font-mono">{formatINR(summary.totalIncome)}</strong>
             </span>
+            <span
+              className="px-2 py-0.5 rounded-lg border shrink-0"
+              style={{ backgroundColor: 'var(--accent-soft)', borderColor: 'var(--border-soft)', color: 'var(--accent)' }}
+            >
+              Bal: <strong className="font-mono">{formatINR(summary.netBalance)}</strong>
+            </span>
           </div>
-        )}
-      </header>
+        </header>
+      )}
 
       {/* Main Content Workspace */}
       <main className="flex-1 min-w-0 pb-24 md:pb-10">
